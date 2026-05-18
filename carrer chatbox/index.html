@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Career Advisor - Advanced Guidance System</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Poppins', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        #root {
+            width: 100%;
+            max-width: 800px;
+        }
+        
+        .chatbot-container {
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 40px 100px rgba(0, 0, 0, 0.3),
+                        0 0 1px rgba(0, 0, 0, 0.1);
+            display: flex;
+            flex-direction: column;
+            height: 800px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            text-align: left;
+            box-shadow: 0 8px 30px rgba(102, 126, 234, 0.4);
+            border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+        }
+        
+        .header-title {
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            margin-bottom: 5px;
+        }
+        
+        .header-subtitle {
+            font-size: 12px;
+            opacity: 0.9;
+            font-weight: 500;
+        }
+        
+        .clear-btn {
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(255, 255, 255, 0.25) !important;
+            border: 1px solid rgba(255, 255, 255, 0.4) !important;
+            color: white;
+            padding: 8px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            letter-spacing: 0.5px;
+            min-width: auto !important;
+            box-shadow: none !important;
+        }
+        
+        .clear-btn:hover {
+            background: rgba(255, 255, 255, 0.35) !important;
+            transform: translateY(-50%) scale(1.05);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2) !important;
+        }
+        
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 25px;
+            background: linear-gradient(180deg, #f8f9fa 0%, #f0f2f5 100%);
+        }
+        
+        .chat-messages::-webkit-scrollbar {
+            width: 10px;
+        }
+        
+        .chat-messages::-webkit-scrollbar-track {
+            background: linear-gradient(to bottom, #f0f2f5, #e8eaed);
+            border-radius: 10px;
+        }
+        
+        .chat-messages::-webkit-scrollbar-thumb {
+            background: linear-gradient(to bottom, #667eea, #764ba2);
+            border-radius: 10px;
+            box-shadow: 0 0 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .message {
+            margin-bottom: 16px;
+            display: flex;
+            animation: slideIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        
+        @keyframes slideIn {
+            from { 
+                opacity: 0; 
+                transform: translateY(20px) scale(0.95);
+            }
+            to { 
+                opacity: 1; 
+                transform: translateY(0) scale(1);
+            }
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 0.4; }
+            50% { opacity: 1; }
+        }
+        
+        .message.bot {
+            justify-content: flex-start;
+        }
+        
+        .message.user {
+            justify-content: flex-end;
+        }
+        
+        .message-content {
+            max-width: 75%;
+            padding: 14px 18px;
+            border-radius: 16px;
+            word-wrap: break-word;
+            line-height: 1.5;
+            font-size: 14px;
+            font-weight: 500;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+        
+        .message.bot .message-content {
+            background: linear-gradient(135deg, #e9ecef 0%, #dee2e6 100%);
+            color: #2d3748;
+            border-left: 4px solid #667eea;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.15);
+        }
+        
+        .message.user .message-content {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 16px 4px 16px 16px;
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.35);
+            font-weight: 600;
+        }
+        
+        .quick-buttons-area {
+            padding: 12px 15px;
+            background: linear-gradient(to right, #f8f9fa, #f0f2f5);
+            border-top: 2px solid #e9ecef;
+            max-height: 90px;
+            overflow-x: auto;
+        }
+        
+        .quick-buttons-area::-webkit-scrollbar {
+            height: 6px;
+        }
+        
+        .quick-buttons-area::-webkit-scrollbar-thumb {
+            background: #667eea;
+            border-radius: 3px;
+        }
+        
+        .quick-btn {
+            padding: 8px 16px;
+            background: #fff;
+            color: #667eea;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 12px;
+            white-space: nowrap;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+            margin-right: 5px;
+        }
+        
+        .quick-btn:hover {
+            border-color: #667eea;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.2);
+        }
+        
+        .quick-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: 2px solid #667eea;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+        
+        .input-area {
+            padding: 16px;
+            border-top: 2px solid #e9ecef;
+            display: flex;
+            gap: 12px;
+            background: white;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+        
+        .input-area textarea {
+            flex: 1;
+            border: 2px solid #e9ecef;
+            padding: 12px 16px;
+            border-radius: 12px;
+            font-size: 14px;
+            outline: none;
+            transition: all 0.3s ease;
+            font-family: inherit;
+            resize: none;
+            background: #f8f9fa;
+            font-weight: 500;
+        }
+        
+        .input-area textarea:focus {
+            border-color: #667eea;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.15);
+            transform: translateY(-2px);
+        }
+        
+        .input-area button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 28px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 700;
+            transition: all 0.3s ease;
+            min-width: 75px;
+            font-size: 14px;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+            letter-spacing: 0.5px;
+        }
+        
+        .input-area button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.5);
+        }
+        
+        .input-area button:active {
+            transform: translateY(-1px);
+        }
+        
+        .input-area button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+    <script>
+        const { useState, useRef, useEffect } = React;
+
+        function CareerGuidanceChatbot() {
+            const [messages, setMessages] = useState([
+                {
+                    role: "bot",
+                    text: "🎓 Welcome to AI Career Advisor! 🚀\n\nI'm your intelligent career guidance assistant. I can help you explore:\n• Career paths by field of study\n• Detailed job descriptions & requirements\n• Salary comparisons & job growth rates\n• Essential skills for each role\n• Career advancement strategies\n\nWhat field interests you? Try: CS, Engineering, Medical, Commerce, etc."
+                }
+            ]);
+
+            const [input, setInput] = useState("");
+            const [typing, setTyping] = useState(false);
+            const [selectedField, setSelectedField] = useState(null);
+
+            const careerDatabase = {
+                "computer science": {
+                    description: "Technology & Innovation",
+                    careers: [
+                        { name: "Software Developer", salary: "$90K-$160K", education: "BS in CS", growth: "22%", pros: "High demand, remote options, excellent pay", cons: "Long hours, constant learning" },
+                        { name: "AI/ML Engineer", salary: "$120K-$180K", education: "BS + Advanced ML", growth: "37%", pros: "Cutting-edge, highest pay, innovative", cons: "Complex algorithms, competitive" },
+                        { name: "Data Scientist", salary: "$95K-$170K", education: "BS in CS/Math", growth: "36%", pros: "Strategic role, high demand", cons: "Requires strong math & stats" },
+                        { name: "Cloud Architect", salary: "$130K-$190K", education: "BS + 5+ years exp", growth: "29%", pros: "Leadership role, excellent salary", cons: "Requires experience" },
+                        { name: "Security Analyst", salary: "$85K-$150K", education: "BS in CS", growth: "33%", pros: "Growing field, good salary", cons: "High stress, on-call duties" },
+                        { name: "Web Developer", salary: "$75K-$130K", education: "Bootcamp/BS", growth: "23%", pros: "Creative, many opportunities", cons: "Competitive market" }
+                    ]
+                },
+                "engineering": {
+                    description: "Infrastructure & Innovation",
+                    careers: [
+                        { name: "Mechanical Engineer", salary: "$75K-$130K", education: "BS in ME", growth: "9%", pros: "Diverse industries, creative", cons: "Lower than software engineering" },
+                        { name: "Civil Engineer", salary: "$70K-$120K", education: "BS in CE", growth: "8%", pros: "Infrastructure impact, stable", cons: "Project-based" },
+                        { name: "Electrical Engineer", salary: "$80K-$140K", education: "BS in EE", growth: "7%", pros: "High demand, complex problems", cons: "Technical difficulty" },
+                        { name: "Software Engineer", salary: "$95K-$180K", education: "BS in Eng", growth: "25%", pros: "Highest pay, remote work", cons: "Continuous learning" },
+                        { name: "Aerospace Engineer", salary: "$90K-$160K", education: "BS in Aerospace", growth: "7%", pros: "Cutting-edge, prestigious", cons: "Limited locations" }
+                    ]
+                },
+                "medical": {
+                    description: "Healthcare & Patient Care",
+                    careers: [
+                        { name: "Surgeon", salary: "$200K-$500K+", education: "MD + Residency", growth: "10%", pros: "Highest pay, prestige, save lives", cons: "Long education, stressful" },
+                        { name: "Physician", salary: "$150K-$250K", education: "MD/MBBS", growth: "7%", pros: "Respected, good income, variety", cons: "Demanding education, stress" },
+                        { name: "Nurse Practitioner", salary: "$100K-$150K", education: "Master's degree", growth: "52%", pros: "Rapid growth, good pay", cons: "Intensive training" },
+                        { name: "Pharmacist", salary: "$100K-$160K", education: "PharmD", growth: "8%", pros: "Good pay, stable", cons: "Long education" },
+                        { name: "Physical Therapist", salary: "$80K-$130K", education: "DPT", growth: "28%", pros: "Growing, help people", cons: "Licensure required" }
+                    ]
+                },
+                "commerce": {
+                    description: "Finance & Business",
+                    careers: [
+                        { name: "Investment Banker", salary: "$100K-$250K+", education: "MBA preferred", growth: "12%", pros: "Highest pay, prestige", cons: "100+ hour weeks, stressful" },
+                        { name: "Chartered Accountant", salary: "$80K-$150K", education: "CA Certification", growth: "15%", pros: "Stable, respected, secure", cons: "Rigorous exams" },
+                        { name: "Financial Analyst", salary: "$70K-$140K", education: "BS Commerce", growth: "23%", pros: "Good salary, diverse roles", cons: "Market stress" },
+                        { name: "Business Analyst", salary: "$75K-$130K", education: "BS Commerce", growth: "28%", pros: "Diverse opportunities", cons: "Data skills required" },
+                        { name: "Financial Advisor", salary: "$60K-$150K", education: "BS + CFP", growth: "20%", pros: "Client interaction, commission", cons: "Income dependent on market" }
+                    ]
+                },
+                "biology": {
+                    description: "Life Sciences & Research",
+                    careers: [
+                        { name: "Doctor", salary: "$150K-$250K", education: "MD/MBBS", growth: "7%", pros: "Respect, financial security, help people", cons: "Very long education" },
+                        { name: "Biotechnologist", salary: "$70K-$140K", education: "BS Biotechnology", growth: "16%", pros: "Research-focused, growing", cons: "Lower initial pay" },
+                        { name: "Research Scientist", salary: "$80K-$150K", education: "PhD preferred", growth: "14%", pros: "Innovation, intellectual work", cons: "Grant-dependent" },
+                        { name: "Microbiologist", salary: "$65K-$125K", education: "BS Microbiology", growth: "12%", pros: "Growing field, important work", cons: "Lab-focused" },
+                        { name: "Medical Technologist", salary: "$55K-$100K", education: "BS Medical Science", growth: "10%", pros: "Stable, help people", cons: "Shift work possible" }
+                    ]
+                },
+                "law": {
+                    description: "Legal Services & Justice",
+                    careers: [
+                        { name: "Corporate Lawyer", salary: "$120K-$200K", education: "J.D. Degree", growth: "6%", pros: "High pay, prestigious, problem-solving", cons: "Long education, stressful" },
+                        { name: "Trial Lawyer", salary: "$100K-$250K+", education: "J.D. Degree", growth: "6%", pros: "High stakes, variable income", cons: "Competitive, stressful" },
+                        { name: "Intellectual Property Lawyer", salary: "$130K-$220K", education: "J.D. + Patent background", growth: "8%", pros: "High pay, specialized", cons: "Technical background needed" }
+                    ]
+                },
+                "psychology": {
+                    description: "Mental Health & Behavior",
+                    careers: [
+                        { name: "Clinical Psychologist", salary: "$75K-$140K", education: "Master's/PhD", growth: "14%", pros: "Help people, fulfilling, growing", cons: "Emotional toll, lower pay" },
+                        { name: "Counselor", salary: "$45K-$90K", education: "Master's", growth: "13%", pros: "Help people, flexible", cons: "Lower pay" },
+                        { name: "HR Specialist", salary: "$60K-$120K", education: "BS in HR/Psych", growth: "13%", pros: "Corporate role, stable", cons: "Bureaucratic" }
+                    ]
+                }
+            };
+
+            const handleSend = () => {
+                if (input.trim() === "") return;
+
+                const userMessage = { role: "user", text: input };
+                setMessages(prev => [...prev, userMessage]);
+                setTyping(true);
+
+                const lowerInput = input.toLowerCase();
+                let botResponse = "";
+                let found = false;
+
+                if (lowerInput.includes("clear") || lowerInput.includes("reset")) {
+                    setMessages([{
+                        role: "bot",
+                        text: "🔄 Chat cleared! Let's start fresh.\n\nWhat field interests you?"
+                    }]);
+                    setInput("");
+                    setTyping(false);
+                    return;
+                }
+
+                if (lowerInput.includes("help") || lowerInput.includes("options")) {
+                    const fields = Object.keys(careerDatabase).map(f => f.charAt(0).toUpperCase() + f.slice(1)).join(", ");
+                    botResponse = `📚 Available Fields:\n${fields}\n\nType any field to explore careers, salaries, growth rates, education requirements, and detailed job descriptions!`;
+                    found = true;
+                }
+
+                if (lowerInput.includes("compare")) {
+                    botResponse = `📊 Career Comparison:\nAsk me to compare salaries, job growth, education requirements, or working conditions between different fields!\n\nExample: "Compare CS and Engineering salaries"`;
+                    found = true;
+                }
+
+                // Field matching
+                if (!found) {
+                    for (const [field, data] of Object.entries(careerDatabase)) {
+                        if (lowerInput.includes(field) || lowerInput.includes(field.split(" ")[0])) {
+                            setSelectedField(field);
+                            const careersInfo = data.careers.map(c => 
+                                `• ${c.name} - ${c.salary}\n  📈 Growth: ${c.growth} | 🎓 ${c.education}`
+                            ).join("\n");
+                            
+                            botResponse = `✨ ${data.description.toUpperCase()}\n\n💼 TOP CAREERS:\n${careersInfo}\n\n💡 Ask about specific careers for detailed pros/cons!`;
+                            found = true;
+                            break;
+                        }
+                    }
+                }
+
+                // Detailed career info
+                for (const [field, data] of Object.entries(careerDatabase)) {
+                    for (const career of data.careers) {
+                        if (lowerInput.includes(career.name.toLowerCase())) {
+                            botResponse = `🎯 ${career.name.toUpperCase()}\n\n💰 Salary Range: ${career.salary}\n📈 Job Growth: ${career.growth}\n🎓 Education: ${career.education}\n\n✅ PROS:\n${career.pros}\n\n❌ CONS:\n${career.cons}\n\nInterested in this field? Ask about other careers!`;
+                            found = true;
+                            break;
+                        }
+                    }
+                    if (found) break;
+                }
+
+                if (!found) {
+                    botResponse = `🤔 I didn't catch that. Try:\n• Type a field (CS, Engineering, Medical, etc.)\n• Ask "compare" for comparisons\n• Type "help" to see all fields\n• Ask about specific jobs\n\nWhat would you like to explore?`;
+                }
+
+                setTimeout(() => {
+                    setMessages(prev => [...prev, { role: "bot", text: botResponse }]);
+                    setTyping(false);
+                }, 900);
+
+                setInput("");
+            };
+
+            const handleKeyPress = (e) => {
+                if (e.key === "Enter" && !e.shiftKey) {
+                    e.preventDefault();
+                    handleSend();
+                }
+            };
+
+            const handleQuickSelect = (field) => {
+                setInput(field);
+            };
+
+            const handleClear = () => {
+                setMessages([{
+                    role: "bot",
+                    text: "Chat cleared! Hi again 👋 Tell me your field of study to get career suggestions."
+                }]);
+                setSelectedField(null);
+            };
+
+            const messagesEndRef = useRef(null);
+            useEffect(() => {
+                messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+            }, [messages]);
+
+            return React.createElement("div", { className: "chatbot-container" },
+                React.createElement("div", { className: "header" },
+                    React.createElement("div", null,
+                        React.createElement("div", { className: "header-title" }, "🎓 AI Career Advisor"),
+                        React.createElement("div", { className: "header-subtitle" }, "Advanced Career Guidance System v2.0")
+                    ),
+                    React.createElement("button", {
+                        className: "clear-btn",
+                        onClick: handleClear
+                    }, "🔄 Clear")
+                ),
+                React.createElement("div", { className: "chat-messages" },
+                    messages.map((msg, idx) =>
+                        React.createElement("div", 
+                            { key: idx, className: `message ${msg.role}` },
+                            React.createElement("div", { className: "message-content", style: { whiteSpace: "pre-wrap" } }, msg.text)
+                        )
+                    ),
+                    typing && React.createElement("div", { className: "message bot" },
+                        React.createElement("div", { className: "message-content" }, "🤖 AI is analyzing...")
+                    ),
+                    React.createElement("div", { ref: messagesEndRef })
+                ),
+                React.createElement("div", { className: "quick-buttons-area" },
+                    React.createElement("div", { style: { display: "flex", gap: "8px", flexWrap: "wrap" } },
+                        ["Computer Science", "Engineering", "Medical", "Commerce", "Biology", "Law"].map(field =>
+                            React.createElement("button", {
+                                key: field,
+                                className: `quick-btn ${selectedField?.toLowerCase() === field.toLowerCase() ? 'active' : ''}`,
+                                onClick: () => handleQuickSelect(field)
+                            }, field)
+                        )
+                    )
+                ),
+                React.createElement("div", { className: "input-area" },
+                    React.createElement("textarea", {
+                        value: input,
+                        onChange: (e) => setInput(e.target.value),
+                        onKeyPress: handleKeyPress,
+                        placeholder: "Ask about careers, salaries, growth rates, education... Type 'help' for options"
+                    }),
+                    React.createElement("button", { 
+                        onClick: handleSend
+                    }, "💬 Send")
+                )
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById("root"));
+        root.render(React.createElement(CareerGuidanceChatbot));
+    </script>
+</body>
+</html>
